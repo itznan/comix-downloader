@@ -151,6 +151,7 @@ python main.py server --port 8000
 | `--sync` | | Check reading list and download new/missing chapters | `False` |
 | `--unread-only` | | Only download unread chapters when syncing | `False` |
 | `--folder` | | Filter reading list by folder (`reading`, `completed`, `paused`, `dropped`, `planning`) | `None` |
+| `--cookies` | | Netscape `cookies.txt` path or `Cookie` header string for account routes (or `COMIX_COOKIES` / `COMIX_COOKIES_FILE`) | `None` |
 | `--export-bookmarks`| | Export reading list (`mal`, `anilist`, `csv`, `json`) | `mal` |
 | `--trending` | | Browse top/trending titles | `False` |
 | `--days` | | Time window for trending/top titles: `1`, `7`, or `30` | `1` |

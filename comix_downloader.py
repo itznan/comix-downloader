@@ -96,6 +96,7 @@ Examples:
     parser.add_argument("--unread-only", action="store_true", help="When syncing reading list, only download unread chapters released after your last read chapter")
     parser.add_argument("--folder", help="Filter followed reading list by folder (reading, completed, paused, dropped, planning)")
     parser.add_argument("--history", dest="history_flag", action="store_true", help="View recently read titles from account history")
+    parser.add_argument("--cookies", default=None, help="Netscape cookies.txt path or Cookie header string for account routes (or set COMIX_COOKIES / COMIX_COOKIES_FILE)")
 
     # Search & Discovery options
     parser.add_argument("-s", "--search", dest="search_flag", help="Search keyword (alternative to 'search <query>')")
@@ -164,6 +165,7 @@ Examples:
         "cover_first": args.cover_first,
         "generate_comicinfo": args.generate_comicinfo,
         "export_format": selected_format,
+        "cookies": args.cookies,
     }
 
     # Route: Web Server & Swagger UI command
@@ -192,7 +194,8 @@ Examples:
         fmt = args.export_bookmarks if args.export_bookmarks else fmt_arg
         ComixDownloader.export_bookmarks(
             format_type=fmt,
-            output_file=args.output
+            output_file=args.output,
+            cookies=args.cookies
         )
         return
 
