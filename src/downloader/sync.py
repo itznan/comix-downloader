@@ -222,7 +222,10 @@ class SyncMixin:
                 print(f"\n[{idx}/{len(following)}] 📚 {title} (Latest: Ch {latest_ch}, Last Read: Ch {user_ch})")
 
                 manga_dir = base_output_dir / sanitize_filename(title)
-                existing_pdfs = list(manga_dir.glob("*.pdf")) if manga_dir.exists() else []
+                # Glob all format extensions to detect already-downloaded chapters
+                existing_files = []
+                for ext in (".pdf", ".cbz", ".epub"):
+                    existing_files.extend(list(manga_dir.glob(f"*{ext}")) if manga_dir.exists() else [])
 
                 opts = base_opts.copy()
                 opts["output_dir"] = manga_dir
@@ -249,11 +252,11 @@ class SyncMixin:
                             except (ValueError, TypeError):
                                 pass
 
-                        if not _chapter_exists(ch_num, existing_pdfs):
+                        if not _chapter_exists(ch_num, existing_files):
                             needed_chapters.append(ch)
 
                     if not needed_chapters:
-                        print(f"    ✓ Up to date ({len(existing_pdfs)} chapters present).")
+                        print(f"    ✓ Up to date ({len(existing_files)} chapters present).")
                     else:
                         print(f"    ⬇ {len(needed_chapters)} new/missing chapters to download.")
                         if not dry_run:
@@ -282,7 +285,7 @@ class SyncMixin:
             if dry_run:
                 print(f"[+] Dry run complete: inspected {len(following)} series ({series_synced} have missing chapters).")
             else:
-                print(f"[+] Library synchronization complete! Downloaded {total_downloaded} new chapter PDFs across {series_synced} series.")
+                print(f"[+] Library synchronization complete! Downloaded {total_downloaded} new chapters across {series_synced} series.")
         finally:
             api.close()
 

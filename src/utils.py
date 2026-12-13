@@ -4,6 +4,7 @@ General helper functions for comix downloader.
 
 import re
 import sys
+import math
 
 # Force UTF-8 on Windows stdout if possible
 if sys.platform == "win32":
@@ -47,43 +48,65 @@ except ImportError:
             self.close()
 
 
-def sanitize_filename(name: str) -> str:
+def sanitize_filename(name: str | None) -> str:
     """Sanitize string for safe filenames across Windows, macOS, Linux."""
-    return re.sub(r'[\\/*?:"<>|]', "", name).strip()
+    cleaned = re.sub(r'[\\/*?:"<>|]', "", str(name or "")).strip().strip(".").strip()
+    return cleaned or "unknown"
 
 
-def parse_chapter_spec(spec: str) -> set:
-    """Parse chapter selection string like '1-5', '1,3,7-10', '15+' into a set of numbers."""
-    result = set()
-    for part in spec.split(","):
+class ChapterSelection:
+    """Compact chapter-number selection supporting direct membership checks."""
+
+    def __init__(self):
+        self.values = set()
+        self.ranges = []
+
+    def __contains__(self, chapter) -> bool:
+        try:
+            number = float(chapter)
+        except (TypeError, ValueError):
+            return False
+        if not math.isfinite(number):
+            return False
+        return number in self.values or any(
+            start <= number and (end is None or number <= end)
+            for start, end in self.ranges
+        )
+
+    def __bool__(self) -> bool:
+        return bool(self.values or self.ranges)
+
+
+def parse_chapter_spec(spec: str) -> ChapterSelection:
+    """Parse chapter numbers and inclusive ranges without expanding range members."""
+    selection = ChapterSelection()
+    for part in str(spec or "").split(","):
         part = part.strip()
         if not part or part.lower() in ("all", "latest", "last"):
             continue
-        if "-" in part:
-            start_s, end_s = part.split("-", 1)
+        range_match = re.fullmatch(r"(-?\d+(?:\.\d+)?)-(-?\d+(?:\.\d+)?)", part)
+        plus_match = re.fullmatch(r"(-?\d+(?:\.\d+)?)\+", part)
+        if range_match:
             try:
-                start = float(start_s.strip())
-                end = float(end_s.strip())
-                cur = start
-                while cur <= end:
-                    result.add(int(cur) if cur.is_integer() else cur)
-                    cur += 1
+                start, end = map(float, range_match.groups())
+                if start <= end:
+                    selection.ranges.append((start, end))
             except ValueError:
                 pass
-        elif part.endswith("+"):
+        elif plus_match:
             try:
-                start = float(part[:-1].strip())
-                for n in range(int(start), 9999):
-                    result.add(n)
+                start = float(plus_match.group(1))
+                selection.ranges.append((start, None))
             except ValueError:
                 pass
         else:
             try:
                 val = float(part)
-                result.add(int(val) if val.is_integer() else val)
+                if math.isfinite(val):
+                    selection.values.add(val)
             except ValueError:
                 pass
-    return result
+    return selection
 
 
 def print_manga_table(items: list, title: str = "🔍 Comix Search Results"):

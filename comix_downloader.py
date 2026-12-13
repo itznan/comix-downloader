@@ -183,7 +183,7 @@ Examples:
         ComixDownloader.sync_library(
             folder=args.folder,
             unread_only=args.unread_only,
-            limit=args.limit if (args.limit != 10 or args.target == "sync") else None,
+            limit=args.limit if args.limit != 10 else None,
             dry_run=args.dry_run,
             downloader_options=common_downloader_opts
         )

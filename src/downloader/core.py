@@ -331,7 +331,7 @@ class ComixDownloader(InteractiveSearchMixin, SyncMixin, CollectionDownloaderMix
                     merged_path = self.output_dir / f"{merged_stem}.cbz"
                     merge_cbz_files(downloaded_files, merged_path, cover_image_path=merged_cover, comic_info_xml_path=comicinfo_path)
                 elif self.export_format == "epub":
-                    pass
+                    print("[!] Warning: --merge is not supported for EPUB format; kept individual chapter EPUBs.")
                 else:
                     merged_path = self.output_dir / f"{merged_stem}.pdf"
                     merge_pdf_files(downloaded_files, merged_path, cover_image_path=merged_cover)

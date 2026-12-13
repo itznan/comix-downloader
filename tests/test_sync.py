@@ -195,6 +195,35 @@ def test_sync_library_dry_run_and_skipping(tmp_path):
         assert downloaded_ch_nums == [3, 4]
 
 
+def test_sync_library_skips_existing_cbz_and_epub(tmp_path):
+    mock_following = [{
+        "title": "Sample Library",
+        "hid": "sample-hid",
+        "bookmarkPivot": {"folderId": 1, "userChapter": 0},
+        "latestChapter": 1
+    }]
+    raw_chapters = [{"number": 1, "hid": "c1"}]
+
+    with patch.object(ComixAPI, "get_following_titles", return_value=mock_following), \
+         patch.object(ComixAPI, "bootstrap"), \
+         patch.object(ComixAPI, "fetch_all_chapters", return_value=raw_chapters), \
+         patch.object(ComixDownloader, "download_chapter", return_value=Path("dummy")) as mock_download:
+        for export_format in ("cbz", "epub"):
+            output_dir = tmp_path / export_format
+            manga_dir = output_dir / "Sample Library"
+            manga_dir.mkdir(parents=True)
+            (manga_dir / f"Sample Library - Ch 001.{export_format}").write_bytes(b"existing")
+
+            ComixDownloader.sync_library(
+                downloader_options={
+                    "output_dir": str(output_dir),
+                    "export_format": export_format
+                }
+            )
+
+        assert mock_download.call_count == 0
+
+
 def test_sync_library_unread_only(tmp_path):
     mock_following = [
         {
