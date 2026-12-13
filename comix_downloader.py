@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Unofficial Comix (comix.li) Manga, Manhwa & Webtoon Downloader CLI
+Unofficial Comix (comix.li / comix.st / comix.ws) Manga, Manhwa & Webtoon Downloader CLI
 Search, browse, sync reading lists, and export entire series to CBZ, PDF, and EPUB.
 
 Usage:
@@ -43,7 +43,7 @@ from src import ComixDownloader
 
 def main():
     parser = argparse.ArgumentParser(
-        description="Unofficial Comix (comix.li) Manga / Manhwa Downloader & CLI Tool (CBZ, PDF, EPUB)",
+        description="Unofficial Comix (comix.li / comix.st / comix.ws) Manga / Manhwa Downloader & CLI Tool (CBZ, PDF, EPUB)",
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog="""
 Examples:
@@ -97,6 +97,7 @@ Examples:
     parser.add_argument("--folder", help="Filter followed reading list by folder (reading, completed, paused, dropped, planning)")
     parser.add_argument("--history", dest="history_flag", action="store_true", help="View recently read titles from account history")
     parser.add_argument("--cookies", default=None, help="Netscape cookies.txt path or Cookie header string for account routes (or set COMIX_COOKIES / COMIX_COOKIES_FILE)")
+    parser.add_argument("--site", "--domain", dest="base_url", default=None, help="Comix mirror domain or URL: comix.li, comix.st, or comix.ws (or set COMIX_BASE_URL)")
 
     # Search & Discovery options
     parser.add_argument("-s", "--search", dest="search_flag", help="Search keyword (alternative to 'search <query>')")
@@ -166,6 +167,7 @@ Examples:
         "generate_comicinfo": args.generate_comicinfo,
         "export_format": selected_format,
         "cookies": args.cookies,
+        "base_url": args.base_url,
     }
 
     # Route: Web Server & Swagger UI command
@@ -195,7 +197,8 @@ Examples:
         ComixDownloader.export_bookmarks(
             format_type=fmt,
             output_file=args.output,
-            cookies=args.cookies
+            cookies=args.cookies,
+            base_url=args.base_url
         )
         return
 

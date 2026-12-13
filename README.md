@@ -5,7 +5,7 @@
 ![Python Versions](https://img.shields.io/badge/python-3.10%20%7C%203.11%20%7C%203.12%20%7C%203.13-blue.svg)
 ![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)
 
-High-performance Python CLI downloader, scraper, and local REST API server for **Comix (`comix.li`)** manga, manhwa & webtoons. Features in-CLI interactive search, account reading list sync, automated `ComicInfo.xml` metadata generation, interactive Swagger UI, and fast compilation to **CBZ, PDF, and EPUB**.
+High-performance Python CLI downloader, scraper, and local REST API server for **Comix (`comix.li`, `comix.st`, `comix.ws`)** manga, manhwa & webtoons. Features in-CLI interactive search, account reading list sync, automated `ComicInfo.xml` metadata generation, interactive Swagger UI, and fast compilation to **CBZ, PDF, and EPUB**.
 
 ---
 
@@ -152,6 +152,7 @@ python main.py server --port 8000
 | `--unread-only` | | Only download unread chapters when syncing | `False` |
 | `--folder` | | Filter reading list by folder (`reading`, `completed`, `paused`, `dropped`, `planning`) | `None` |
 | `--cookies` | | Netscape `cookies.txt` path or `Cookie` header string for account routes (or `COMIX_COOKIES` / `COMIX_COOKIES_FILE`) | `None` |
+| `--site`, `--domain` | | Comix mirror domain or URL (`comix.li`, `comix.st`, `comix.ws`, or `COMIX_BASE_URL`) | `comix.li` |
 | `--export-bookmarks`| | Export reading list (`mal`, `anilist`, `csv`, `json`) | `mal` |
 | `--trending` | | Browse top/trending titles | `False` |
 | `--days` | | Time window for trending/top titles: `1`, `7`, or `30` | `1` |
