@@ -1,17 +1,17 @@
 #!/usr/bin/env python3
 """
-Unofficial Comix.to Manga, Manhwa & Webtoon Downloader CLI
+Unofficial Comix (comix.li) Manga, Manhwa & Webtoon Downloader CLI
 Search, browse, sync reading lists, and export entire series to CBZ, PDF, and EPUB.
 
 Usage:
-  # Search Comix.to and pick interactively
+  # Search Comix and pick interactively
   python main.py search "Solo Leveling"
   python main.py search "Leveling" --type manhwa --status finished --sort views_7d:desc
 
   # Download from title URL (as CBZ, PDF, or EPUB)
-  python main.py https://comix.to/title/<slug> -c 1-10 --cbz
-  python main.py https://comix.to/title/<slug> -c 1-10 --epub
-  python main.py https://comix.to/title/<slug> -c 1-10 --merge
+  python main.py https://comix.li/title/<slug> -c 1-10 --cbz
+  python main.py https://comix.li/title/<slug> -c 1-10 --epub
+  python main.py https://comix.li/title/<slug> -c 1-10 --merge
 
   # Account follows & library sync
   python main.py following
@@ -43,13 +43,12 @@ from src import ComixDownloader
 
 def main():
     parser = argparse.ArgumentParser(
-        description="Unofficial Comix.to Manga / Manhwa Downloader & CLI Tool (CBZ, PDF, EPUB)",
+        description="Unofficial Comix (comix.li) Manga / Manhwa Downloader & CLI Tool (CBZ, PDF, EPUB)",
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog="""
 Examples:
-  # Account & Library management (requires cookies)
+  # Account & Library management
   python main.py following
-  python main.py following --ua "<your browser User-Agent>"
   python main.py sync
   python main.py --sync --unread-only
   python main.py --export-bookmarks mal
@@ -60,17 +59,17 @@ Examples:
   python main.py trending --days 7 --limit 10
   python main.py trending --trend-type follows --days 7
 
-  # Search Comix.to and pick interactively to download
+  # Search Comix and pick interactively to download
   python main.py search "Solo Leveling"
   python main.py search "Leveling" --type manhwa --status finished --sort views_7d:desc
 
   # Download all chapters as CBZ, PDF, or EPUB
-  python main.py https://comix.to/title/<slug> --cbz
-  python main.py https://comix.to/title/<slug> --epub
-  python main.py https://comix.to/title/<slug> -c 1-10 --merge
+  python main.py https://comix.li/title/<slug> --cbz
+  python main.py https://comix.li/title/<slug> --epub
+  python main.py https://comix.li/title/<slug> -c 1-10 --merge
 
   # Download starting from a specific chapter URL onwards
-  python main.py https://comix.to/title/<slug>/<chapterId>-chapter-10 --from-here
+  python main.py https://comix.li/title/<slug>/<chapterId>-chapter-10 --from-here
 
   # Download curated collections and reading lists
   python main.py collection <collection-id-or-url>
@@ -78,7 +77,7 @@ Examples:
 
   # List all scanlation groups for a title
   python main.py groups <title-slug-or-url>
-  python main.py https://comix.to/title/<slug> --list-groups
+  python main.py https://comix.li/title/<slug> --list-groups
 
   # Start local REST API & Swagger UI server
   python main.py server --port 8000
@@ -92,7 +91,7 @@ Examples:
 
     # Account & Library options
     parser.add_argument("--sync", dest="sync_flag", action="store_true", help="Sync reading list: check followed titles and download new/missing chapters")
-    parser.add_argument("--export-bookmarks", dest="export_bookmarks", nargs="?", const="mal", help="Export Comix.to bookmarks to MAL, AniList, CSV, or JSON (default: mal)")
+    parser.add_argument("--export-bookmarks", dest="export_bookmarks", nargs="?", const="mal", help="Export Comix bookmarks to MAL, AniList, CSV, or JSON (default: mal)")
     parser.add_argument("--dry-run", action="store_true", help="When syncing or downloading collections, preview items without actually downloading")
     parser.add_argument("--unread-only", action="store_true", help="When syncing reading list, only download unread chapters released after your last read chapter")
     parser.add_argument("--folder", help="Filter followed reading list by folder (reading, completed, paused, dropped, planning)")
@@ -127,8 +126,6 @@ Examples:
 
     # Downloader options
     parser.add_argument("-m", "--merge", action="store_true", help="Merge all downloaded chapters into a single complete volume file")
-    parser.add_argument("--cookies", help="Path to Netscape or key=value cookies file (default: comix.to_cookies.txt)")
-    parser.add_argument("--ua", "--user-agent", dest="user_agent", default=None, help="Custom User-Agent string to match your browser session")
     parser.add_argument("-t", "--threads", type=int, default=8, help="Number of concurrent image download threads (default: 8)")
     parser.add_argument("--aria2", dest="use_aria2", action="store_true", default=None, help="Force use aria2c for accelerated downloading")
     parser.add_argument("--no-aria2", dest="use_aria2", action="store_false", help="Disable aria2c and use standard Python threads")
@@ -145,13 +142,6 @@ Examples:
     parser.add_argument("--no-comicinfo", dest="generate_comicinfo", action="store_false", default=True, help="Disable generating ComicInfo.xml metadata file")
 
     args = parser.parse_args()
-
-    if args.user_agent:
-        import os
-        ua = args.user_agent.strip().strip("\"'")
-        while ua.count(")") > ua.count("("):
-            ua = ua.rstrip(")")
-        os.environ["USER_AGENT"] = ua.strip()
 
     # Determine export format
     selected_format = "pdf"
@@ -190,7 +180,6 @@ Examples:
             folder=args.folder,
             unread_only=args.unread_only,
             limit=args.limit if (args.limit != 10 or args.target == "sync") else None,
-            cookie_file=args.cookies,
             dry_run=args.dry_run,
             downloader_options=common_downloader_opts
         )
@@ -203,8 +192,7 @@ Examples:
         fmt = args.export_bookmarks if args.export_bookmarks else fmt_arg
         ComixDownloader.export_bookmarks(
             format_type=fmt,
-            output_file=args.output,
-            cookie_file=args.cookies
+            output_file=args.output
         )
         return
 
@@ -216,7 +204,6 @@ Examples:
         ComixDownloader.list_following(
             folder=args.folder,
             interactive=not args.no_interactive,
-            cookie_file=args.cookies,
             downloader_options=opts
         )
         return
@@ -229,7 +216,6 @@ Examples:
         ComixDownloader.list_history(
             limit=args.limit,
             interactive=not args.no_interactive,
-            cookie_file=args.cookies,
             downloader_options=opts
         )
         return
@@ -250,7 +236,6 @@ Examples:
             limit=args.limit,
             interactive=not args.no_interactive,
             auto_download=args.auto_download,
-            cookie_file=args.cookies,
             downloader_options=opts
         )
         return
@@ -282,7 +267,6 @@ Examples:
             demographics=args.demographics,
             sort=args.sort,
             interactive=not args.no_interactive,
-            cookie_file=args.cookies,
             downloader_options=opts
         )
         return
@@ -296,7 +280,6 @@ Examples:
             sys.exit(1)
         downloader = ComixDownloader(
             target_url=target_manga,
-            cookie_file=args.cookies,
             **common_downloader_opts
         )
         downloader.list_groups()
@@ -325,7 +308,6 @@ Examples:
         ComixDownloader.collection(
             collection_target=target_col,
             interactive=not args.no_interactive,
-            cookie_file=args.cookies,
             downloader_options=opts,
             dry_run=args.dry_run
         )
@@ -335,7 +317,6 @@ Examples:
     if args.target:
         downloader = ComixDownloader(
             target_url=args.target,
-            cookie_file=args.cookies,
             from_here=args.from_here,
             **common_downloader_opts
         )
@@ -357,20 +338,8 @@ def cli_entry():
         print("\n[!] Operation cancelled by user.")
         sys.exit(130)
     except Exception as e:
-        import urllib.error
-        err_str = str(e)
-        if isinstance(e, urllib.error.HTTPError) and e.code == 403:
-            print("\n❌ Cloudflare Challenge Active (HTTP 403 Forbidden)")
-            print("Comix.to requires valid Cloudflare cookies.")
-            print("Please update 'comix.to_cookies.txt' or run 'python -m src.cookies' to inspect.")
-            sys.exit(1)
-        elif "403" in err_str or "forbidden" in err_str.lower() or "cloudflare" in err_str.lower():
-            print(f"\n❌ Cloudflare Access Blocked: {err_str}")
-            print("Please update 'comix.to_cookies.txt' or run 'python -m src.cookies' to inspect.")
-            sys.exit(1)
-        else:
-            print(f"\n❌ Error: {err_str}")
-            sys.exit(1)
+        print(f"\n❌ Error: {str(e)}")
+        sys.exit(1)
 
 
 if __name__ == "__main__":

@@ -5,7 +5,7 @@
 ![Python Versions](https://img.shields.io/badge/python-3.10%20%7C%203.11%20%7C%203.12%20%7C%203.13-blue.svg)
 ![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)
 
-High-performance Python CLI downloader, scraper, and local REST API server for **comix.to** manga, manhwa & webtoons. Features in-CLI interactive search, account reading list sync, automated `ComicInfo.xml` metadata generation, interactive Swagger UI, and fast compilation to **CBZ, PDF, and EPUB**.
+High-performance Python CLI downloader, scraper, and local REST API server for **Comix (`comix.li`)** manga, manhwa & webtoons. Features in-CLI interactive search, account reading list sync, automated `ComicInfo.xml` metadata generation, interactive Swagger UI, and fast compilation to **CBZ, PDF, and EPUB**.
 
 ---
 
@@ -15,7 +15,7 @@ High-performance Python CLI downloader, scraper, and local REST API server for *
 - **Media Server Ready**: Automatically creates standard `ComicInfo.xml` metadata and saves official high-resolution `cover.jpg` posters in every series directory for **Komga**, **Kavita**, and **Calibre**.
 - **Interactive Terminal Search**: Search directly from the terminal (`search <query>`) with instant number selection and rich table rendering.
 - **Trending & Discovery**: Discover daily, weekly, or monthly trending titles with filtering by genres, demographics, and status (`trending`).
-- **Account Follows & Library Sync**: Scan your Comix.to bookmarks (`--sync`, `following`) and download newly released chapters.
+- **Account Follows & Library Sync**: Scan your Comix bookmarks (`--sync`, `following`) and download newly released chapters.
 - **Bookmark & Library Export**: Export reading lists directly to MyAnimeList (MAL XML), AniList (JSON), or CSV.
 - **Curated Collections**: Batch download or preview entire user-curated reading lists (`collection <id>`).
 - **Scanlation Group Selection**: View all scanlation teams for a title (`--list-groups`) and select preferred scanlators (`-g <group>`). Smart deduplication automatically selects the highest-voted group to prevent duplicate chapter numbers.
@@ -46,7 +46,7 @@ High-performance Python CLI downloader, scraper, and local REST API server for *
 ## Quick Start & Usage Examples
 
 ### 1. Interactive Search
-Search Comix.to directly from your terminal and choose a title from the interactive prompt:
+Search Comix directly from your terminal and choose a title from the interactive prompt:
 ```bash
 python main.py search "Chainsaw Man"
 ```
@@ -58,22 +58,22 @@ python main.py search "Leveling" --type manhwa --status finished --sort views_7d
 ### 2. Download by Title URL or Slug
 ```bash
 # Download chapters 1 to 10
-python main.py https://comix.to/title/69l57-chainsaw-man -c 1-10
+python main.py https://comix.li/title/69l57-chainsaw-man -c 1-10
 
 # Download all chapters as CBZ comic book archives
-python main.py https://comix.to/title/69l57-chainsaw-man --cbz
+python main.py https://comix.li/title/69l57-chainsaw-man --cbz
 
 # Download all chapters as EPUB digital books
-python main.py https://comix.to/title/69l57-chainsaw-man --epub
+python main.py https://comix.li/title/69l57-chainsaw-man --epub
 
 # Download specific chapters and merge into a single volume PDF
-python main.py https://comix.to/title/69l57-chainsaw-man -c 1-10 --merge
+python main.py https://comix.li/title/69l57-chainsaw-man -c 1-10 --merge
 ```
 
 ### 3. Resume from a Specific Chapter
 Provide a chapter URL to automatically download from that chapter onwards:
 ```bash
-python main.py https://comix.to/title/69l57-chainsaw-man/12345-chapter-20 --from-here
+python main.py https://comix.li/title/69l57-chainsaw-man/12345-chapter-20 --from-here
 ```
 
 ### 4. Sync Account Library & Bookmarks
@@ -111,14 +111,14 @@ python main.py trending --trend-type follows --days 7
 python main.py collection 123 --dry-run
 
 # Batch download entire collection
-python main.py collection https://comix.to/collection/123-best-action
+python main.py collection https://comix.li/collections/123-best-action
 ```
 
 ### 8. List Scanlation Groups
 ```bash
-python main.py https://comix.to/title/69l57-chainsaw-man --list-groups
+python main.py https://comix.li/title/69l57-chainsaw-man --list-groups
 # Filter downloads to a specific group:
-python main.py https://comix.to/title/69l57-chainsaw-man -g "MangaPlus" -c 1-10
+python main.py https://comix.li/title/69l57-chainsaw-man -g "MangaPlus" -c 1-10
 ```
 
 ### 9. View Reading History
@@ -137,57 +137,12 @@ python main.py server --port 8000
 
 ---
 
-## Cloudflare & Cookie Authentication
-
-Comix.to uses Cloudflare Turnstile protection. To download protected titles, access your private reading list, or bypass challenge checks, provide your browser session cookies:
-
-### Step 1: Export Cookies
-1. Open [comix.to](https://comix.to) in your browser (Chrome, Edge, Firefox, or mobile browser) on the same network.
-2. Export your cookies for `comix.to` using a standard browser extension (such as *Get cookies.txt LOCALLY*) or copy the cookie header string.
-3. Save the file as `comix.to_cookies.txt` in the project root directory (auto-discovered), or pass it via `--cookies <path>`.
-
-### Step 2: Match Your Browser's User-Agent
-Cloudflare Turnstile clearance tokens (`cf_clearance`) are cryptographically bound to your browser's exact `User-Agent`. If you exported cookies from a mobile browser or different browser version:
-
-1. In your browser DevTools Console (F12), check your exact user agent:
-   ```javascript
-   navigator.userAgent
-   ```
-2. Pass it directly via the `--ua` command-line flag:
-   ```bash
-   python main.py following --ua "<your navigator.userAgent>"
-   ```
-   Or set it as an environment variable in your terminal session:
-   - **PowerShell**:
-     ```powershell
-     $env:USER_AGENT = "<your navigator.userAgent>"
-     ```
-   - **Command Prompt (CMD)**:
-     ```cmd
-     set USER_AGENT=<your navigator.userAgent>
-     ```
-   - **Bash / Linux / macOS**:
-     ```bash
-     export USER_AGENT="<your navigator.userAgent>"
-     ```
-
-### Step 3: Validate Cookies Before Running
-Verify that your cookie file and User-Agent bypass Cloudflare:
-```bash
-python -m src.cookies
-# Or with a custom User-Agent:
-python -m src.cookies --ua "<your navigator.userAgent>"
-```
-
----
-
 ## Command-Line Options Reference
 
 | Option | Short | Description | Default |
 |---|---|---|---|
 | `target` | | Comic URL/slug, or command: `search`, `trending`, `collection`, `groups`, `sync`, `export`, `following`, `history`, `server` | *None* |
 | `search_query` | | Search keyword, collection ID/URL, or export format | `[]` |
-| `--ua`, `--user-agent` | | Custom User-Agent matching the browser session that exported cookies | Environment / Default |
 | `--format` | | Output document format (`pdf`, `cbz`, `epub`, `both`) | `pdf` |
 | `--cbz` | | Shortcut to export chapters as `.cbz` comic archives | `False` |
 | `--epub` | | Shortcut to export chapters as `.epub` digital books | `False` |
@@ -223,7 +178,6 @@ python -m src.cookies --ua "<your navigator.userAgent>"
 | `--no-cover` | | Disable downloading and embedding cover art | `False` |
 | `--cover-first` | | Insert cover art as the first page of every chapter document | `False` |
 | `--no-comicinfo` | | Disable generating `ComicInfo.xml` metadata file | `False` |
-| `--cookies` | | Path to Netscape or key=value cookies file | Auto-discovered |
 | `--port` | | Web server port for Swagger UI | `8000` |
 | `--host` | | Web server host interface | `127.0.0.1` |
 
