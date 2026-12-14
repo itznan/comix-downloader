@@ -5,25 +5,27 @@
 ![Python Versions](https://img.shields.io/badge/python-3.10%20%7C%203.11%20%7C%203.12%20%7C%203.13-blue.svg)
 ![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)
 
-High-performance Python CLI downloader, scraper, and local REST API server for **Comix (`comix.li`, `comix.st`, `comix.ws`)** manga, manhwa & webtoons. Features in-CLI interactive search, account reading list sync, automated `ComicInfo.xml` metadata generation, interactive Swagger UI, and fast compilation to **CBZ, PDF, and EPUB**.
+Free, high-performance Python CLI **manga downloader**, **manhwa downloader**, and **comic downloader** for **Comix (`comix.li`, `comix.st`, `comix.ws` — formerly `comix.to`)**. Search, sync reading lists, and download manga, manhwa, comics, webtoons, and manhua directly to **PDF**, **CBZ**, and **EPUB** with automated `ComicInfo.xml` metadata and an embedded FastAPI REST API server.
+
+*Looking for a standalone Docker-ready REST API & CORS image proxy? Check out [comixapi](https://github.com/itznan/comixapi).*
 
 ---
 
 ## Features
 
-- **Multi-Format Export**: Export chapters as `.cbz` comic book archives, `.pdf` documents, or `.epub` digital books.
-- **Media Server Ready**: Automatically creates standard `ComicInfo.xml` metadata and saves official high-resolution `cover.jpg` posters in every series directory for **Komga**, **Kavita**, and **Calibre**.
-- **Interactive Terminal Search**: Search directly from the terminal (`search <query>`) with instant number selection and rich table rendering.
-- **Trending & Discovery**: Discover daily, weekly, or monthly trending titles with filtering by genres, demographics, and status (`trending`).
-- **Account Follows & Library Sync**: Scan your Comix bookmarks (`--sync`, `following`) and download newly released chapters.
-- **Bookmark & Library Export**: Export reading lists directly to MyAnimeList (MAL XML), AniList (JSON), or CSV.
-- **Curated Collections**: Batch download or preview entire user-curated reading lists (`collection <id>`).
-- **Scanlation Group Selection**: View all scanlation teams for a title (`--list-groups`) and select preferred scanlators (`-g <group>`). Smart deduplication automatically selects the highest-voted group to prevent duplicate chapter numbers.
-- **Flexible Chapter Ranges**: Specify `-c 1-10`, `-c 1,3,5`, `-c latest`, or `-c 20+`.
-- **Resume Downloads**: Provide a chapter URL to download from that chapter onwards (`--from-here`).
-- **Aria2 Acceleration**: Auto-detects and leverages `aria2c` for high-throughput parallel downloads with multi-threaded Python fallback.
-- **Embedded Web Server & Swagger UI**: Run a local FastAPI web service (`server`) with interactive API documentation at `/docs` and `/redoc`.
-- **Client Security Emulation**: Dynamic Node.js security VM bridge (`comix_signer.js`) for signature generation and token decryption.
+- **Download Manga to PDF, CBZ & EPUB**: Export individual chapters or merged complete volumes as `.pdf` documents, `.cbz` comic book archives, `.epub` e-books, or both PDF and CBZ (`--format both`).
+- **Media Server & Reader Ready**: Automatically generates standard `ComicInfo.xml` metadata and saves official high-resolution `cover.jpg` posters in every series folder for **Kavita**, **Komga**, **Mihon**, **Tachiyomi**, and **Calibre**.
+- **Full Comix Mirror Support**: Works out of the box with **`comix.li`**, **`comix.st`**, and **`comix.ws`** (auto-detected from URLs, or configurable via `--site` / `COMIX_BASE_URL`, covering users migrating from `comix.to`).
+- **Interactive Terminal Search**: Search manga, manhwa, and comics directly from the CLI (`search <query>`) with type, status, genre, demographic, and sort filters plus rich interactive selection.
+- **Trending & Top Discovery**: Browse daily, weekly, or monthly trending and most-followed titles (`trending`).
+- **Account Follows & Library Sync**: Scan your Comix bookmarks (`sync`, `following`) and download newly released or unread chapters (`--unread-only`).
+- **Bookmark & Library Export**: Export reading lists to **MyAnimeList** (MAL XML), **AniList** (JSON), CSV, JSON, or TXT.
+- **Curated Collections**: Preview (`--dry-run`) or batch download entire user-curated reading lists (`collection <id>`).
+- **Scanlation Group Selection**: Inspect all scanlation teams for a title (`--list-groups`) and filter by preferred group (`-g <group>`). Smart deduplication picks the official or highest-voted release per chapter.
+- **Flexible Chapter Ranges & Resume**: Specify `-c 1-10`, `-c 1,3,5`, `-c latest`, `-c 20+`, or provide a chapter URL with `--from-here` to download everything from that chapter onwards.
+- **Aria2 High-Speed Downloads**: Auto-detects `aria2c` for accelerated concurrent image fetching with multi-threaded Python fallback.
+- **Embedded FastAPI Server & Swagger UI**: Launch a local manga REST API (`server`) with interactive Swagger UI (`/docs`) and ReDoc (`/redoc`).
+- **Client Security Emulation**: Embedded Node.js signer VM (`comix_signer.js`) for request signing and `x-enc` response decryption.
 
 ---
 
@@ -39,35 +41,38 @@ High-performance Python CLI downloader, scraper, and local REST API server for *
    ```bash
    pip install -r requirements.txt
    ```
-   *(Ensure Node.js 18+ is installed on your system for client security VM computation).*
+   *(Requires **Python 3.10+** and **Node.js 18+** for client security VM computation. Install `aria2c` optionally for faster batch image downloads.)*
 
 ---
 
 ## Quick Start & Usage Examples
 
-### 1. Interactive Search
+### 1. Interactive Manga & Manhwa Search
 Search Comix directly from your terminal and choose a title from the interactive prompt:
 ```bash
 python main.py search "Chainsaw Man"
 ```
-Filter search by comic type, publication status, and genres:
+Filter search by comic type, publication status, genre, and sort order:
 ```bash
 python main.py search "Leveling" --type manhwa --status finished --sort views_7d:desc
 ```
 
-### 2. Download by Title URL or Slug
+### 2. Download Manga to PDF, CBZ, or EPUB
 ```bash
-# Download chapters 1 to 10
+# Download chapters 1 to 10 as PDF (default)
 python main.py https://comix.li/title/69l57-chainsaw-man -c 1-10
 
-# Download all chapters as CBZ comic book archives
+# Download all chapters as CBZ comic book archives (Kavita / Komga / Mihon ready)
 python main.py https://comix.li/title/69l57-chainsaw-man --cbz
 
 # Download all chapters as EPUB digital books
 python main.py https://comix.li/title/69l57-chainsaw-man --epub
 
-# Download specific chapters and merge into a single volume PDF
+# Download specific chapters and merge into a single volume PDF or CBZ
 python main.py https://comix.li/title/69l57-chainsaw-man -c 1-10 --merge
+
+# Use an alternate Comix mirror (comix.st or comix.ws)
+python main.py https://comix.ws/title/69l57-chainsaw-man --site comix.ws -c latest
 ```
 
 ### 3. Resume from a Specific Chapter
@@ -77,7 +82,7 @@ python main.py https://comix.li/title/69l57-chainsaw-man/12345-chapter-20 --from
 ```
 
 ### 4. Sync Account Library & Bookmarks
-Check your reading list and download newly released chapters:
+Check your reading list and download newly released chapters (pass cookies via `--cookies` or `COMIX_COOKIES` / `COMIX_COOKIES_FILE`):
 ```bash
 python main.py sync
 # Or only download unread chapters released after your last read chapter:
@@ -90,8 +95,8 @@ python main.py following
 python main.py following --folder reading
 ```
 
-### 5. Export Bookmarks
-Export your reading list to your favorite anime/manga tracker:
+### 5. Export Bookmarks to MyAnimeList, AniList, or CSV
+Export your Comix reading list to your favorite tracker:
 ```bash
 python main.py --export-bookmarks mal      # MyAnimeList XML
 python main.py --export-bookmarks anilist  # AniList JSON
@@ -114,7 +119,7 @@ python main.py collection 123 --dry-run
 python main.py collection https://comix.li/collections/123-best-action
 ```
 
-### 8. List Scanlation Groups
+### 8. List & Filter Scanlation Groups
 ```bash
 python main.py https://comix.li/title/69l57-chainsaw-man --list-groups
 # Filter downloads to a specific group:
@@ -126,8 +131,8 @@ python main.py https://comix.li/title/69l57-chainsaw-man -g "MangaPlus" -c 1-10
 python main.py history
 ```
 
-### 10. Start Local Web Server & Swagger UI
-Start the local FastAPI service and open interactive API documentation in your browser:
+### 10. Start Local REST API & Swagger UI
+Start the embedded FastAPI service and open interactive API documentation in your browser:
 ```bash
 python main.py server --port 8000
 ```
@@ -147,13 +152,14 @@ python main.py server --port 8000
 | `--cbz` | | Shortcut to export chapters as `.cbz` comic archives | `False` |
 | `--epub` | | Shortcut to export chapters as `.epub` digital books | `False` |
 | `--chapters` | `-c` | Chapters to download (`all`, `1-5`, `1,3,5`, `latest`, `10+`) | `all` |
-| `--merge` | `-m` | Merge all downloaded chapters into a single volume file | `False` |
+| `--merge` | `-m` | Merge all downloaded chapters into a single volume file (`pdf`/`cbz`) | `False` |
 | `--sync` | | Check reading list and download new/missing chapters | `False` |
 | `--unread-only` | | Only download unread chapters when syncing | `False` |
 | `--folder` | | Filter reading list by folder (`reading`, `completed`, `paused`, `dropped`, `planning`) | `None` |
+| `--history` | | View recently read titles from account history | `False` |
 | `--cookies` | | Netscape `cookies.txt` path or `Cookie` header string for account routes (or `COMIX_COOKIES` / `COMIX_COOKIES_FILE`) | `None` |
 | `--site`, `--domain` | | Comix mirror domain or URL (`comix.li`, `comix.st`, `comix.ws`, or `COMIX_BASE_URL`) | `comix.li` |
-| `--export-bookmarks`| | Export reading list (`mal`, `anilist`, `csv`, `json`) | `mal` |
+| `--export-bookmarks` | | Export reading list (`mal`, `anilist`, `csv`, `json`, `txt`; bare flag defaults to `mal`) | *None* |
 | `--trending` | | Browse top/trending titles | `False` |
 | `--days` | | Time window for trending/top titles: `1`, `7`, or `30` | `1` |
 | `--trend-type` | | Discovery ranking mode: `trending` or `follows` | `trending` |
@@ -166,7 +172,7 @@ python main.py server --port 8000
 | `--demographic` | | Filter search by demographic (`shounen`, `seinen`, `shoujo`, `josei`) | `None` |
 | `--sort` | | Sort order (e.g. `views_7d:desc`, `chapter_updated_at:desc`, `score:desc`) | `None` |
 | `--limit` | | Number of search or trending results to return | `10` |
-| `--no-interactive` | | Print search or following results without interactive prompt | `False` |
+| `--no-interactive` | | Print search, history, or following results without interactive prompt | `False` |
 | `--output` | `-o` | Output directory for downloaded chapters | `./downloads/{Title}` |
 | `--lang` | `-l` | Filter chapters by language code | `en` |
 | `--group` | `-g` | Filter chapters by scanlation group name or ID | `None` |
@@ -187,12 +193,12 @@ python main.py server --port 8000
 
 ## Testing & Quality
 
-Run unit test suite with code coverage:
+Run the unit test suite with code coverage:
 ```bash
 pytest -v --cov=src
 ```
 
-Verify all 31 REST API endpoints & CLI routes:
+Verify the FastAPI REST endpoints and routes:
 ```bash
 python scripts/verify_all_commands.py
 ```
@@ -201,6 +207,12 @@ Lint with Ruff:
 ```bash
 ruff check .
 ```
+
+---
+
+## Related Projects
+
+- **[comixapi](https://github.com/itznan/comixapi)**: Docker-ready FastAPI REST API & CORS image proxy service for Comix (`comix.li` / `comix.st` / `comix.ws`) with Swagger UI and on-demand PDF/CBZ/EPUB chapter downloads.
 
 ---
 
